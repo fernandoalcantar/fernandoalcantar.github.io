@@ -1,0 +1,646 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Use of AI in Planning</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Kalam:wght@700&display=swap">
+<style>
+/* Layout: one projector "board" per step, a presenter rail along the bottom; red-pen margin notes are the signature device. Deliberately single dark theme for projection. */
+:root{
+  color-scheme:dark;
+  --board:#16302A;      /* chalkboard green */
+  --board-2:#1D3B34;
+  --paper:#F3F0E6;      /* lesson-plan paper */
+  --ink:#1B2420;
+  --chalk:#E8EFE9;
+  --chalk-dim:#A9BDB3;
+  --hl:#F2CF4A;         /* highlighter */
+  --pen:#E2553F;        /* red pen */
+  --go:#5FBF7A; --caution:#F2CF4A; --stop:#E2553F;
+  --line:rgba(232,239,233,.16);
+  --f-display:'Bricolage Grotesque','Arial Narrow',Arial,sans-serif;
+  --f-body:'Atkinson Hyperlegible',Verdana,Arial,sans-serif;
+  --f-hand:'Kalam','Comic Sans MS','Segoe Print',cursive;
+}
+html,body{height:100%}
+body{background:var(--board);color:var(--chalk);font-family:var(--f-body);font-size:clamp(16px,1.35vw,22px);line-height:1.45;overflow-x:hidden}
+.app{min-height:100%;display:flex;flex-direction:column;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:clamp(16px,3vh,40px) 0;box-sizing:border-box;max-width:1600px;margin:0 auto}
+.stage{flex:1;display:flex;flex-direction:column;gap:clamp(16px,2.4vh,32px);padding-bottom:24px}
+.eyebrow{font-family:var(--f-body);font-weight:700;font-size:.8em;letter-spacing:.14em;text-transform:uppercase;color:var(--hl);margin:0}
+h1,h2{font-family:var(--f-display);font-weight:800;letter-spacing:-.01em;text-wrap:balance;margin:0;line-height:1.05}
+h1{font-size:clamp(44px,7vw,120px)}
+h2{font-size:clamp(30px,3.6vw,64px)}
+p{margin:0}
+.sub{font-size:1.4em;color:var(--chalk-dim);max-width:40ch}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--hl);outline-offset:3px}
+.kahoot{display:inline-flex;align-items:center;gap:.6em;align-self:flex-start;background:rgba(242,207,74,.12);border:1.5px dashed var(--hl);color:var(--hl);border-radius:999px;padding:.35em 1em;font-weight:700;font-size:.85em}
+.kahoot b{color:var(--chalk)}
+
+/* cover */
+.cover{justify-content:center;gap:clamp(20px,4vh,48px)}
+.pin{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:baseline;border-top:1px solid var(--line);padding-top:24px}
+.pin strong{font-family:var(--f-display);font-size:clamp(28px,3vw,52px)}
+.pin input{font:inherit;font-family:var(--f-display);font-weight:800;font-size:clamp(28px,3vw,52px);width:7ch;background:transparent;border:none;border-bottom:3px solid var(--hl);color:var(--hl);text-align:center;letter-spacing:.06em}
+.hand{font-family:var(--f-hand);color:var(--pen)}
+
+/* options grid */
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.opt{border:1.5px solid var(--line);border-radius:10px;padding:20px;background:var(--board-2);display:flex;flex-direction:column;gap:8px;min-width:0}
+.opt span{font-family:var(--f-display);font-weight:800;color:var(--chalk-dim)}
+.opt p{font-size:1.25em;font-weight:700}
+
+/* plans */
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2vw,32px);align-items:start}
+.plan{background:var(--paper);color:var(--ink);border-radius:4px;padding:clamp(18px,2vw,32px);position:relative;min-width:0;box-shadow:0 18px 40px rgba(0,0,0,.35);background-image:linear-gradient(transparent calc(1.6em - 1px),rgba(70,110,160,.18) 1.6em);background-size:100% 1.6em;line-height:1.6em}
+.plan h3{font-family:var(--f-display);font-size:1.4em;margin:0 0 .4em;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.plan .verdict{font-family:var(--f-hand);font-size:.95em;border:3px solid currentColor;border-radius:8px;padding:0 .5em;transform:rotate(-4deg);visibility:hidden}
+.plan.is-ai .verdict{color:var(--pen)}
+.plan.is-real .verdict{color:#2E7D4F}
+.revealed .plan .verdict{visibility:visible}
+.plan p{font-size:1.02em}
+mark{background:none;color:inherit;border-radius:2px;transition:background .3s}
+.revealed .is-real mark{background:rgba(242,207,74,.65)}
+.revealed .is-ai mark{background:none;text-decoration:underline wavy var(--pen) 2px;text-underline-offset:5px}
+.notes{display:none;margin-top:1em;border-top:2px solid rgba(0,0,0,.12);padding-top:.6em;flex-direction:column;gap:.2em}
+.revealed .notes{display:flex}
+.notes li{font-family:var(--f-hand);color:var(--pen);font-size:1.02em;list-style:none;line-height:1.35}
+.is-real .notes li{color:#2E6B47}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{background:var(--hl);color:var(--ink);border:none;border-radius:8px;padding:.55em 1.1em;font-weight:700}
+.btn.ghost{background:transparent;color:var(--chalk);border:1.5px solid var(--line)}
+
+/* clue cards */
+.clues{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.clue{perspective:900px;background:none;border:none;padding:0;text-align:left;min-height:9em}
+.clue-in{position:relative;height:100%;min-height:9em;transition:transform .5s;transform-style:preserve-3d}
+.clue.flipped .clue-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:10px;padding:20px 24px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.front{background:var(--paper);color:var(--ink);font-size:1.25em}
+.front small{font-size:.6em;color:#5B6660;font-family:var(--f-body)}
+.back{background:var(--board-2);border:1.5px solid var(--hl);transform:rotateY(180deg)}
+.back strong{font-family:var(--f-display);font-size:1.5em;color:var(--hl)}
+
+/* statement */
+.statement{justify-content:center}
+.statement h1{font-size:clamp(40px,6vw,104px);max-width:16ch}
+.statement h1 em{font-style:normal;color:var(--hl)}
+.strike{position:relative;display:inline-block}
+
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,48px)}
+.num{border-top:4px solid var(--chalk);padding-top:16px;display:flex;flex-direction:column;gap:8px}
+.num b{font-family:var(--f-display);font-size:clamp(80px,12vw,200px);line-height:.9;font-variant-numeric:tabular-nums}
+.num.low b{color:var(--pen)}
+.bar{height:16px;background:var(--line);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--chalk);transition:width 1.2s ease-out}
+.num.low .bar i{background:var(--pen)}
+.quote{font-size:1.3em;border-left:4px solid var(--hl);padding-left:20px;max-width:46ch}
+.src{font-size:.75em;color:var(--chalk-dim)}
+
+/* paste */
+.legend{display:flex;flex-wrap:wrap;gap:10px}
+.chip{border-radius:999px;padding:.2em .8em;font-weight:700;font-size:.85em;border:1.5px solid}
+.c-go{color:var(--go);border-color:var(--go)} .c-stop{color:var(--stop);border-color:var(--stop)} .c-mid{color:var(--caution);border-color:var(--caution)}
+.prompts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.prompt{background:var(--board-2);border:1.5px solid var(--line);border-radius:10px;padding:20px 24px;text-align:left;display:flex;flex-direction:column;gap:12px;min-width:0}
+.prompt q{font-size:1.15em;quotes:"\201C" "\201D"}
+.prompt .ans{display:none;flex-direction:column;gap:6px}
+.prompt.open .ans{display:flex}
+.prompt .tap{font-size:.8em;color:var(--chalk-dim)}
+.prompt.open .tap{display:none}
+
+/* rules */
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.rule{border-top:3px solid var(--chalk-dim);padding-top:12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.rule h3{font-family:var(--f-display);margin:0;font-size:1.3em}
+.rule p{color:var(--chalk-dim)}
+.swap{background:var(--paper);color:var(--ink);border-radius:10px;padding:20px 24px;display:flex;flex-direction:column;gap:10px}
+.swap .before{font-size:1.15em}
+.swap .before span{text-decoration:line-through wavy var(--pen) 2px;text-decoration-thickness:3px}
+.swap .after{display:none;font-size:1.15em}
+.swap.done .after{display:block}
+.swap.done .before span{text-decoration:line-through var(--pen) 3px}
+.big-rule{font-family:var(--f-display);font-weight:800;font-size:clamp(32px,4vw,68px);color:var(--hl)}
+
+/* line sort */
+.bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.bin{border:2px dashed var(--line);border-radius:12px;padding:14px;min-height:9em;display:flex;flex-direction:column;gap:10px;min-width:0;transition:background .2s}
+.bin header{font-family:var(--f-display);font-weight:800;font-size:1.2em;display:flex;align-items:center;gap:.5em}
+.bin header i{width:.8em;height:.8em;border-radius:50%;display:inline-block}
+.bin.over{background:rgba(255,255,255,.06)}
+.b-green header i{background:var(--go)} .b-yellow header i{background:var(--caution)} .b-red header i{background:var(--stop)}
+.b-green{border-color:rgba(95,191,122,.6)} .b-yellow{border-color:rgba(242,207,74,.6)} .b-red{border-color:rgba(226,85,63,.6)}
+.pool{display:flex;flex-wrap:wrap;gap:10px;min-height:3em}
+.task{background:var(--paper);color:var(--ink);border:none;border-radius:8px;padding:.5em .9em;font-weight:700;cursor:grab;text-align:left}
+.task:active{cursor:grabbing}
+.hint{font-size:.8em;color:var(--chalk-dim)}
+
+.key{display:flex;flex-direction:column;gap:12px;background:var(--board-2);border:1.5px solid var(--line);border-radius:12px;padding:18px 22px}
+.key-lead{font-size:1.05em}
+.key-row{display:grid;grid-template-columns:minmax(0,14em) auto minmax(0,1fr);gap:8px 18px;align-items:start;border-top:1px solid var(--line);padding-top:12px}
+.key-task{font-weight:700}
+.key-row .chip{justify-self:start;white-space:nowrap}
+.basis{font-size:.78em;color:var(--chalk-dim);margin-top:4px}
+@media (max-width:760px){.key-row{grid-template-columns:minmax(0,1fr)}}
+.one-line{white-space:nowrap;max-width:none}
+@media (max-width:760px){.one-line{white-space:normal}}
+.qa{display:flex;flex-direction:column;gap:14px}
+.qa-chips{display:flex;flex-wrap:wrap;gap:10px}
+.qa-chip{background:transparent;border:1.5px solid var(--hl);color:var(--hl);border-radius:999px;padding:.35em .9em;font-size:.85em;text-align:left}
+.qa-form{display:flex;flex-direction:column;gap:6px}
+.qa-row{display:flex;flex-wrap:wrap;gap:10px}
+.qa-row input{flex:1;min-width:0;font:inherit;background:var(--paper);color:var(--ink);border:none;border-radius:8px;padding:.55em .9em}
+.qa-log{display:flex;flex-direction:column;gap:14px;max-height:46vh;overflow-y:auto}
+.qa-empty{color:var(--chalk-dim)}
+.qa-q{font-weight:700;color:var(--hl)}
+.qa-a{background:var(--board-2);border:1.5px solid var(--line);border-radius:10px;padding:14px 18px;white-space:pre-wrap;line-height:1.5}
+.qa-a.wait{color:var(--chalk-dim);font-style:italic}
+.qa-note{font-size:.8em;color:var(--chalk-dim)}
+.flag{display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-size:.9em}
+/* partner */
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.side{border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.side.yes{background:rgba(95,191,122,.12);border:1.5px solid var(--go)}
+.side.no{background:rgba(226,85,63,.1);border:1.5px solid var(--stop)}
+.side h3{font-family:var(--f-display);margin:0;font-size:1.4em}
+.side ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:4px}
+.disclose{background:var(--paper);color:var(--ink);border-radius:4px;padding:20px 24px;display:flex;flex-direction:column;gap:10px}
+.disclose p.text{font-family:var(--f-hand);font-size:1.15em}
+
+/* takeaway */
+.steps4{display:flex;flex-direction:column;gap:clamp(6px,1.2vh,16px)}
+.steps4 li{list-style:none;font-family:var(--f-display);font-weight:800;font-size:clamp(40px,6vw,100px);line-height:1;opacity:.12;transition:opacity .4s,color .4s}
+.steps4 li.on{opacity:1}
+.steps4 li.on:last-child{color:var(--hl)}
+.steps4{padding:0;margin:0}
+
+/* presenter rail */
+.rail{position:sticky;bottom:0;background:var(--board);border-top:1px solid var(--line);padding-block:10px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.dots{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0}
+.dot{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--chalk-dim);background:none;padding:0}
+.dot.on{background:var(--hl);border-color:var(--hl)}
+.dot.done{background:var(--chalk-dim)}
+.clock{font-variant-numeric:tabular-nums;font-weight:700;display:flex;gap:10px;align-items:baseline}
+.clock .tgt{color:var(--chalk-dim);font-weight:400;font-size:.85em}
+.clock.late{color:var(--pen)}
+.navb{background:var(--board-2);border:1.5px solid var(--line);border-radius:8px;padding:.35em .9em}
+.speaker{display:none;background:var(--board-2);border:1.5px solid var(--line);border-radius:10px;padding:14px 18px;font-size:.9em;color:var(--chalk);max-width:80ch}
+.show-notes .speaker{display:block}
+.speaker b{color:var(--hl)}
+
+@media (max-width:760px){
+  .opts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .plans,.clues,.nums,.prompts,.rules,.bins,.split{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="app" id="app">
+  <main id="stages">
+
+  <!-- 0 cover -->
+  <section class="stage cover" data-label="Welcome" data-target="0:00" data-notes="Have this up during introductions. Opening line: <b>“This isn't about catching anyone. It's about what kind of teacher you're becoming while nobody's checking.”</b>">
+    <p class="eyebrow">College of Education · Professional Development Workshops</p>
+    <h1>Use of AI in Planning</h1>
+    <p class="sub">Who's really planning your lesson?</p>
+    <div class="pin">
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <strong>Fernando Alcántar</strong>
+        <span class="sub one-line" style="font-size:1em">Director of Student Involvement &amp; Leadership Development</span>
+        <span class="sub" style="font-size:1em">East Stroudsburg University</span>
+      </div>
+      <span class="hand" style="font-size:1.6em;margin-left:auto">Phones away. Hands ready.</span>
+    </div>
+  </section>
+
+  <!-- 1 opener -->
+  <section class="stage" data-label="Be honest" data-target="0:00" data-notes="Everyone closes their eyes. Read each option and have them raise a hand for the one that fits; call out roughly how many (“about half the room”). Eyes open. React without judgment: <b>“So this is real for us. Good. Let's talk about it like professionals, not hall monitors.”</b> If nearly everyone says Never: “Okay… let's see how good we are at spotting it.”" hidden>
+    <span class="kahoot">Vote · <b>eyes closed, hands up</b></span>
+    <p class="eyebrow">Opening</p>
+    <h2>Be honest: how do most students in your program use AI on lesson plans?</h2>
+    <div class="opts">
+      <div class="opt"><span>1</span><p>Not at all</p></div>
+      <div class="opt"><span>2</span><p>Brainstorming ideas</p></div>
+      <div class="opt"><span>3</span><p>Drafting parts of the plan</p></div>
+      <div class="opt"><span>4</span><p>Writing most or all of it</p></div>
+    </div>
+    <p class="sub">Eyes closed. Nobody sees who raises a hand except me, and I’m only counting.</p>
+  </section>
+
+  <!-- 2 round 1 -->
+  <section class="stage" data-label="Spot the bot 1" data-target="0:02" data-notes="Give ~45 seconds to read, then a show of hands: A or B? Don't reveal yet if you want to run Round 2 first; or reveal here and ask: <b>“How did you know?”</b> Plan A is AI. Real-plan tells: scripted word-for-word, exact timing, a class routine (shoulder partner). AI tells: generic, a 5-minute hook in a 20-minute small group." hidden>
+    <span class="kahoot">Vote · <b>hands up for A or B</b></span>
+    <p class="eyebrow">Spot the bot · Round 1 · 1st grade · <i>Skippy's New Friends</i> · Anticipatory set</p>
+    <h2>Same lesson, two openings. Which one did AI write?</h2>
+    <div class="plans">
+      <article class="plan is-ai">
+        <h3>Plan A <span class="verdict">AI</span></h3>
+        <p><mark>Hook (5 minutes):</mark> Begin by asking students, “Have you ever felt left out? How did it make you feel?” <mark>Allow students to share their experiences.</mark> Explain that today they will read a story about <mark>friendship and kindness</mark>. Display the book cover and invite students to make predictions about what will happen in the story.</p>
+        <ul class="notes"><li>5 min of a 20-min small group?</li><li>“Allow students to share” — how? who?</li><li>Theme guessed from the title</li></ul>
+      </article>
+      <article class="plan is-real">
+        <h3>Plan B <span class="verdict">Real</span></h3>
+        <p>“The book we are reading today is titled ‘Skippy's New Friends.’ By looking at the front cover, can you make a prediction, a guess, about what our story might be about today? <mark>Turn to your shoulder partner</mark> and tell them what you think. <mark>(30 seconds)</mark> Okay, <mark>let's bring our attention back to me</mark> and find out if any of your predictions are going to be correct.” <mark>(1 minute)</mark></p>
+        <ul class="notes"><li>Every word scripted</li><li>Real timing</li><li>A routine this class actually uses</li></ul>
+      </article>
+    </div>
+    <div class="row"><button class="btn" data-reveal>Reveal + show the tells</button></div>
+  </section>
+
+  <!-- 3 round 2 -->
+  <section class="stage" data-label="Spot the bot 2" data-target="0:04" data-notes="~45 seconds, then a show of hands, then reveal. Plan B is AI. Plan A (from the real sample) knows the book page by page, uses the class's routines (binoculars, mirrors) and teaches HOW the sound is made. <b>Ask: “How did you know?”</b> and collect their answers out loud before the next slide." hidden>
+    <span class="kahoot">Vote · <b>hands up for A or B</b></span>
+    <p class="eyebrow">Spot the bot · Round 2 · Kindergarten · <i>Gorilla Be Good</i> · The /g/ sound</p>
+    <h2>Same lesson, two mini-lessons. Which one did AI write?</h2>
+    <div class="plans">
+      <article class="plan is-real">
+        <h3>Plan A <span class="verdict">Real</span></h3>
+        <p>I Do (think aloud): “When we make the /g/ sound, <mark>the back of our tongue touches the roof of our mouth</mark>… My motor is on, so it is voiced. <mark>Get your binoculars out</mark> and watch how I make the /g/ sound.” We Do: <mark>hand each student a mirror</mark>. /g/ words to catch on <mark>page 3: gorilla, granny, glasses, gabbed, good</mark>.</p>
+        <ul class="notes"><li>Teaches how the sound is made</li><li>The class's own routines</li><li>She read the actual book</li></ul>
+      </article>
+      <article class="plan is-ai">
+        <h3>Plan B <span class="verdict">AI</span></h3>
+        <p>Introduce the letter G and the sound it makes. Show a picture of a goat and say, “Goat begins with the /g/ sound.” Have students repeat words such as <mark>gum, girl, and game</mark>. Read the story aloud and have students give a thumbs up each time they hear a /g/ word. <mark>Provide support to students who need additional help.</mark></p>
+        <ul class="notes"><li>Could be any book with a G in it</li><li>“Provide support” — what support?</li></ul>
+      </article>
+    </div>
+    <div class="row"><button class="btn" data-reveal>Reveal + show the tells</button></div>
+  </section>
+
+  <!-- 4 clues -->
+  <section class="stage" data-label="The tells" data-target="0:06" data-notes="Click each card after the room names that clue (or to prompt them). Every tell is context: the room, the people, the book, the kids. That's exactly what a chatbot doesn't have." hidden>
+    <p class="eyebrow">How you knew</p>
+    <h2>Every tell came from a real classroom.</h2>
+    <div class="clues">
+      <button class="clue"><div class="clue-in"><div class="face front">“Put that paper in your purple folder.”<small>Skippy plan · closure</small></div><div class="face back"><strong>Knows the room</strong><span>Routines, materials, where things go</span></div></div></button>
+      <button class="clue"><div class="clue-in"><div class="face front">“Miss K. is going to read pages 12 and 13.”<small>Skippy plan · reading</small></div><div class="face back"><strong>Knows the people</strong><span>Who's teaching, who's in the group</span></div></div></button>
+      <button class="clue"><div class="clue-in"><div class="face front">Page 6: gorilla, ghost, goldfish, good<small>Gorilla plan · text connection</small></div><div class="face back"><strong>Read the book</strong><span>Page by page, not the summary</span></div></div></button>
+      <button class="clue"><div class="clue-in"><div class="face front">“It went up because you were asking a question.”<small>Skippy plan · anticipated response</small></div><div class="face back"><strong>Pictured the kids</strong><span>What these six-year-olds will actually say</span></div></div></button>
+    </div>
+  </section>
+
+  <!-- 5 statement -->
+  <section class="stage statement" data-label="The point" data-target="0:08" data-notes="Say it slowly and let it sit. Then move on; don't explain it." hidden>
+    <h1>AI can write a lesson plan. It can't write <em>your</em> lesson plan.</h1>
+    <p class="sub hand" style="font-size:2em;color:var(--pen)">It's never met your kids.</p>
+  </section>
+
+  <!-- 6 numbers -->
+  <section class="stage" data-label="The evidence" data-target="0:09" data-notes="Click to run the bars. Researchers at UMass Amherst had ChatGPT, Gemini and Copilot write 310 civics lesson plans (2,230 activities). Asking for a “highly interactive” lesson barely changed the results." hidden>
+    <p class="eyebrow">What AI plans ask kids to do</p>
+    <h2>Mostly: remember. Rarely: think.</h2>
+    <div class="nums">
+      <div class="num"><b data-count="45">0%</b><div class="bar"><i data-w="45"></i></div><p>of activities asked students to <strong>remember or recall</strong></p></div>
+      <div class="num low"><b data-count="2">0%</b><div class="bar"><i data-w="2"></i></div><p>asked students to <strong>evaluate</strong></p></div>
+    </div>
+    <p class="quote">“A conventional textbook represented in a different way.” <span class="src">— Robert Maloy, UMass Amherst</span></p>
+    <div class="row"><button class="btn" data-count-run>Run the numbers</button><span class="src">Maloy &amp; Trust, 310 AI-generated lesson plans · Education Week, June 2025</span></div>
+  </section>
+
+  <!-- 7 cost -->
+  <section class="stage statement" data-label="The real cost" data-target="0:11" data-notes="One sentence. They already know they're cutting corners; naming it once is enough." hidden>
+    <p class="eyebrow">The real cost</p>
+    <h1 style="font-size:clamp(34px,4.6vw,80px);max-width:22ch">The skill you skip now is the one you'll need when the lesson falls apart in front of <em>25 six-year-olds.</em></h1>
+    <p class="sub">There's no chatbot in the middle of a read-aloud.</p>
+  </section>
+
+  <!-- 8 paste -->
+  <section class="stage" data-label="Paste this?" data-target="0:12" data-notes="Read each card aloud and get thumbs up (paste), down (don’t), or sideways (only if de-identified). Then click the card to show the answer and teach the why. The last card is the good debate: replacing names with numbers is de-identifying, but scores tied to a class roster may still be identifiable." hidden>
+    <span class="kahoot">Vote · <b>thumbs up = paste · thumbs down = don’t</b></span>
+    <p class="eyebrow">Privacy</p>
+    <h2>Would you paste this into a chatbot?</h2>
+    <div class="legend"><span class="chip c-go">Paste</span><span class="chip c-stop">Don't paste</span><span class="chip c-mid">Only if de-identified</span></div>
+    <div class="prompts">
+      <button class="prompt"><q>Give me 5 hook ideas for a 1st-grade lesson on reading with expression.</q><span class="tap">Tap to reveal</span><span class="ans"><span class="chip c-go" style="align-self:flex-start">Paste</span><span>No student information. This is AI as a brainstorming partner.</span></span></button>
+      <button class="prompt"><q>Rewrite this IEP goal for Jayden M., who has ADHD and reads at a K level.</q><span class="tap">Tap to reveal</span><span class="ans"><span class="chip c-stop" style="align-self:flex-start">Don't paste</span><span>Name + disability + IEP = protected records under FERPA and IDEA. IEP goals belong to the IEP team.</span></span></button>
+      <button class="prompt"><q>Suggest supports for a 1st grader reading about two levels below grade.</q><span class="tap">Tap to reveal</span><span class="ans"><span class="chip c-go" style="align-self:flex-start">Paste</span><span>It describes a need, not a person. That's the move.</span></span></button>
+      <button class="prompt"><q>Here are my class's DIBELS scores with names. Put them into reading groups.</q><span class="tap">Tap to reveal</span><span class="ans"><span class="chip c-stop" style="align-self:flex-start">Don't paste</span><span>Names + scores are education records. Even with names stripped, check the district's approved tools first.</span></span></button>
+      <button class="prompt"><q>Write an email to Mia's mom about how Mia acted out during reading group today.</q><span class="tap">Tap to reveal</span><span class="ans"><span class="chip c-mid" style="align-self:flex-start">Only if de-identified</span><span>Ask for a general template for a behavior email, then add the details yourself. And check with your host teacher before anything goes home.</span></span></button>
+      <button class="prompt"><q>Make a picture-word vocabulary list for <i>Gorilla Be Good</i> for kindergarten.</q><span class="tap">Tap to reveal</span><span class="ans"><span class="chip c-go" style="align-self:flex-start">Paste</span><span>No student information. Just check every word against the actual book.</span></span></button>
+    </div>
+  </section>
+
+  <!-- 9 rules -->
+  <section class="stage" data-label="The rules" data-target="0:16" data-notes="Keep it to one line per rule. Pennsylvania has no state AI guidance or AI student-privacy law yet (as of April 2026), so the host district's board policy governs. Many PA districts number theirs 815.1. Click the example to rewrite it." hidden>
+    <p class="eyebrow">The rules you're working under</p>
+    <div class="rules">
+      <div class="rule"><h3>FERPA</h3><p>Student records stay private. A consumer chatbot isn't a school official.</p></div>
+      <div class="rule"><h3>IDEA</h3><p>Special-education records carry their own confidentiality rules.</p></div>
+      <div class="rule"><h3>Your host district</h3><p>PA has no state AI rules yet. The district's policy governs, often no. 815.1. You're a guest under it.</p></div>
+    </div>
+    <p class="big-rule">Describe needs, not names.</p>
+    <button class="swap" id="swap" style="border:none;text-align:left;font:inherit">
+      <span class="before">“Help me differentiate for <span>Jayden M., who has ADHD and reads at a K level</span>.”</span>
+      <span class="after"><span class="hand" style="font-size:1.2em">→ </span>“Help me differentiate for <strong>a 1st grader reading about two levels below grade who does best with movement breaks</strong>.”</span>
+      <span class="tap hint" style="color:#5B6660">Tap to rewrite it</span>
+    </button>
+  </section>
+
+  <!-- train your robot -->
+  <section class="stage" data-label="Train your robot" data-target="0:17" data-notes="The bridge from “AI doesn't know your kids” to “so tell it what it needs, without naming anyone.” Walk the three columns, then click to swap the prompt. The yellow flags are how they notice they're drifting: <b>the moment the context is about a specific child, or the robot is doing your job, you're in yellow.</b>" hidden>
+    <p class="eyebrow">Train your robot</p>
+    <h2>It doesn't know your kids. So tell it what it needs, and stop there.</h2>
+    <div class="rules">
+      <div class="rule">
+        <h3>Setting</h3>
+        <p><strong style="color:var(--chalk)">Give it:</strong> grade, group size, time, curriculum, routines. “1st grade, small group of 5, 20 minutes, SuperKids Unit 12, they know shoulder partners.”</p>
+        <p class="flag"><span class="chip c-mid">Yellow</span> when the setting starts naming who's in the group.</p>
+      </div>
+      <div class="rule">
+        <h3>Skills</h3>
+        <p><strong style="color:var(--chalk)">Give it:</strong> the objective and the range of needs. “Reading with expression at ? and !. Two readers below level; one does best with movement.”</p>
+        <p class="flag"><span class="chip c-mid">Yellow</span> when a need comes from a specific child's records, diagnosis or IEP.</p>
+      </div>
+      <div class="rule">
+        <h3>Boundaries</h3>
+        <p><strong style="color:var(--chalk)">Give it:</strong> the job and its limits. “Give me 3 warm-up ideas under 2 minutes. Don't write the lesson.”</p>
+        <p class="flag"><span class="chip c-mid">Yellow</span> when you're asking it to do your part: the script, the kids' answers, the plan.</p>
+      </div>
+    </div>
+    <button class="swap" id="robotSwap" style="border:none;text-align:left;font:inherit">
+      <span class="before">Untrained: “<span>Write a lesson plan for Skippy's New Friends.</span>”</span>
+      <span class="after"><span class="hand" style="font-size:1.2em">→ </span>Trained: “<strong>I'm teaching a 1st-grade small group of five for 20 minutes using Skippy's New Friends (SuperKids). Objective: reading with expression at question marks and exclamation points. Two readers are below level; one does best with movement. Give me 3 warm-up ideas under 2 minutes. Don't write the lesson. I'll script it.</strong>”</span>
+      <span class="tap hint" style="color:#5B6660">Tap to train it</span>
+    </button>
+  </section>
+
+  <!-- 10 line -->
+  <section class="stage" data-label="Where's the line?" data-target="0:18" data-notes="Read each task and have them hold up 1 finger (green), 2 (yellow) or 3 (red). Drag each task to where the room landed. Spend your time on the yellows: that's where students argue with each other. Tap a task to move it bin to bin if dragging is awkward." hidden>
+    <span class="kahoot">Vote · <b>1 finger green · 2 yellow · 3 red</b></span>
+    <p class="eyebrow">Where's the line?</p>
+    <h2>Green, yellow, or red?</h2>
+    <div class="pool bin" data-bin="pool" id="pool" style="min-height:3.5em;border-style:solid">
+      <button class="task" draggable="true" id="t1">Brainstorm a hook</button>
+      <button class="task" draggable="true" id="t2">Generate a leveled reading passage</button>
+      <button class="task" draggable="true" id="t3">Write the differentiation section</button>
+      <button class="task" draggable="true" id="t4">Write the whole lesson plan</button>
+    </div>
+    <div class="bins">
+      <div class="bin b-green" data-bin="green"><header><i></i>Green · go</header></div>
+      <div class="bin b-yellow" data-bin="yellow"><header><i></i>Yellow · depends</header></div>
+      <div class="bin b-red" data-bin="red"><header><i></i>Red · don't</header></div>
+    </div>
+    <p class="hint">Drag a task into a bin, or tap it to move it to the next bin.</p>
+    <div class="row"><button class="btn" id="keyBtn" aria-expanded="false" aria-controls="key">Show suggested answers</button></div>
+    <div class="key" id="key" hidden>
+      <p class="key-lead">There's no single right answer. The test: <strong>are you still the one doing the thinking?</strong></p>
+      <div class="key-row">
+        <p class="key-task">Brainstorm a hook</p><span class="chip c-go">Green</span>
+        <div><p>You choose and adapt the idea, and no student information is involved. Draft your own idea first.</p><p class="basis">AACTE AI Framework for Educator Preparation (2026): AI should support educators' expertise and judgment, not replace it. UMass Amherst researchers advise using AI to brainstorm after developing your own ideas.</p></div>
+      </div>
+      <div class="key-row">
+        <p class="key-task">Generate a leveled reading passage</p><span class="chip c-go">Green → Yellow</span>
+        <div><p>A real time-saver, but you own its accuracy and reading level. Check it before a child reads it.</p><p class="basis">22 Pa. Code § 235.5a(b)(9): educators "shall not knowingly or intentionally misrepresent subject matter or curriculum."</p></div>
+      </div>
+      <div class="key-row">
+        <p class="key-task">Write the differentiation section</p><span class="chip c-mid">Yellow → Red</span>
+        <div><p>AI can suggest supports for a need you describe. It can't know your students, and for a child with an IEP the supports come from the IEP, not a chatbot.</p><p class="basis">22 Pa. Code § 235.5a(a): an educator's "primary professional obligation" is "to the students they serve." IDEA, 34 CFR § 300.320: the IEP team sets a student's accommodations. § 235.5a(b)(10) and FERPA: never enter identifiable student information.</p></div>
+      </div>
+      <div class="key-row">
+        <p class="key-task">Write the whole lesson plan</p><span class="chip c-stop">Red</span>
+        <div><p>Your host teacher signs off on it as your work. Submitting AI's plan as your own is misrepresenting it.</p><p class="basis">ESU Academic Integrity Policy: misconduct includes "presenting as one's own, the ideas or works of another" without acknowledgment (it doesn't name AI; check your syllabus). 22 Pa. Code § 235.5c(4): educators shall not "knowingly make a misrepresentation."</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 partner -->
+  <section class="stage" data-label="Own it" data-target="0:21" data-notes="Land the distinction, then introduce the disclosure note. If your colleague is willing to make it course policy, have her say so right here; it carries much more weight from her." hidden>
+    <p class="eyebrow">The line, in one sentence</p>
+    <h2>AI as a thinking partner, never a replacement for thinking.</h2>
+    <div class="split">
+      <div class="side yes"><h3>Thinking partner</h3><ul><li>Brainstorm hooks after you've drafted your own</li><li>Ask it to critique your plan against Bloom's</li><li>Generate a practice passage you then check</li></ul></div>
+      <div class="side no"><h3>Replacement</h3><ul><li>“Write a lesson plan on…” and submit it</li><li>Letting it write the anticipated responses</li><li>Pasting anything that identifies a child</li></ul></div>
+    </div>
+    <div class="disclose">
+      <p class="eyebrow" style="color:#7A5A00">Add one line to your plan</p>
+      <p class="text" id="discText">AI use: I used ChatGPT to brainstorm three hook ideas; I chose and adapted one. No student information was entered.</p>
+    </div>
+  </section>
+
+  <!-- 12 takeaway -->
+  <section class="stage statement" data-label="Takeaway" data-target="0:23" data-notes="Click to bring each line in. If there's time, ask one volunteer: “What will you do differently?” Then thank them and hand back to your colleague." hidden>
+    <ol class="steps4" id="steps4">
+      <li>Think first.</li>
+      <li>Prompt second.</li>
+      <li>Protect kids.</li>
+      <li>Own the plan.</li>
+    </ol>
+    <div class="row"><button class="btn" id="stepBtn">Next line</button></div>
+  </section>
+
+  <!-- 13 Q&A -->
+  <section class="stage" data-label="Ask the AI" data-target="0:24" data-notes="Optional, only if there's time. Don't open cold: give pairs 60 seconds to agree on one question, or try “stump the AI” (find a scenario it gets wrong). Students ask; you type. Do one practice question before the workshop so the one-time permission prompt is out of the way. When it answers, model the habit: <b>“Would you trust that? How would you check it?”</b> If it stalls or the room's Wi-Fi drops, answer yourself and move on." hidden>
+    <p class="eyebrow">Q&amp;A · Ask the AI</p>
+    <h2>Ask about AI, ethics and student privacy.</h2>
+    <p class="sub" style="max-width:60ch">It answers from FERPA, IDEA, Pennsylvania's educator code and current PA guidance. Then we check it, the way you would check any source.</p>
+    <div class="qa">
+      <div class="qa-chips" id="qaChips">
+        <button class="qa-chip">Can I use a student's first name only?</button>
+        <button class="qa-chip">My host teacher uses ChatGPT for everything. Can I?</button>
+        <button class="qa-chip">Is it plagiarism if I edit the AI's plan a lot?</button>
+        <button class="qa-chip">What does Pennsylvania say about AI in schools?</button>
+      </div>
+      <form class="qa-form" id="qaForm">
+        <label for="qaInput" class="eyebrow" style="color:var(--chalk-dim)">Type the room's question</label>
+        <div class="qa-row">
+          <input id="qaInput" autocomplete="off" placeholder="e.g. Can I use AI to write IEP progress notes?">
+          <button class="btn" id="qaAsk" type="submit">Ask</button>
+          <button class="btn ghost" id="qaStop" type="button" hidden>Stop</button>
+          <button class="btn ghost" id="qaClear" type="button">Clear</button>
+        </div>
+      </form>
+      <div class="qa-log" id="qaLog" aria-live="polite"><p class="qa-empty" id="qaEmpty">Answers appear here. Tap a sample question or type one.</p></div>
+    </div>
+  </section>
+
+  <!-- 14 outro -->
+  <section class="stage cover" data-label="Thank you" data-target="0:24" data-notes="Close on the disclosure: <b>“Full transparency: I built this workshop with AI. I did the research and made the calls, AI helped me draft and build it, and I checked every fact and source. That's the thinking-partner model.”</b> Then take one or two questions and hand back to your colleague." hidden>
+    <p class="eyebrow">College of Education · Use of AI in Planning</p>
+    <h1>Thank you.</h1>
+    <p class="sub">Questions? Push back? Both welcome.</p>
+    <div class="disclose" style="max-width:46em">
+      <p class="eyebrow" style="color:#7A5A00">How this workshop was made</p>
+      <p class="text">AI use: I used Claude to help research, draft and build this session. I chose the direction, made the calls, and checked every fact and source. No student information was entered.</p>
+    </div>
+    <div class="pin">
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <strong>Fernando Alcántar</strong>
+        <span class="sub one-line" style="font-size:1em">Director of Student Involvement &amp; Leadership Development</span>
+        <span class="sub" style="font-size:1em">East Stroudsburg University</span>
+      </div>
+    </div>
+  </section>
+
+  </main>
+
+  <aside class="speaker" id="speaker" aria-live="polite"></aside>
+
+  <nav class="rail" aria-label="Presenter controls">
+    <button class="navb" id="prev" aria-label="Previous step">← Back</button>
+    <button class="navb" id="next" aria-label="Next step">Next →</button>
+    <div class="dots" id="dots"></div>
+    <div class="clock" id="clock"><span id="elapsed">0:00</span><span class="tgt" id="tgt">target 0:00 / 25:00</span></div>
+    <button class="navb" id="clockBtn">Start clock</button>
+    <button class="navb" id="notesBtn" aria-pressed="false">Notes (N)</button>
+  </nav>
+</div>
+
+<script>
+(function(){
+  const stages=[...document.querySelectorAll('.stage')];
+  const dots=document.getElementById('dots');
+  const speaker=document.getElementById('speaker');
+  let cur=0;
+  stages.forEach((s,i)=>{const b=document.createElement('button');b.className='dot';b.title=s.dataset.label;b.setAttribute('aria-label','Go to '+s.dataset.label);b.onclick=()=>go(i);dots.appendChild(b);});
+  function go(i){
+    cur=Math.max(0,Math.min(stages.length-1,i));
+    stages.forEach((s,j)=>s.hidden=j!==cur);
+    [...dots.children].forEach((d,j)=>{d.classList.toggle('on',j===cur);d.classList.toggle('done',j<cur);});
+    speaker.innerHTML='<b>'+stages[cur].dataset.label+'</b> · '+stages[cur].dataset.notes;
+    document.getElementById('prev').hidden=cur===0;
+    document.getElementById('next').hidden=cur===stages.length-1;
+    document.getElementById('tgt').textContent='target '+stages[cur].dataset.target+' / 25:00';
+    tick();
+    window.scrollTo(0,0);
+  }
+  document.getElementById('prev').onclick=()=>go(cur-1);
+  document.getElementById('next').onclick=()=>go(cur+1);
+  document.addEventListener('keydown',e=>{
+    if(e.target.tagName==='INPUT')return;
+    if(e.key==='ArrowRight'||e.key==='PageDown')go(cur+1);
+    else if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);
+    else if(e.key==='n'||e.key==='N')toggleNotes();
+  });
+  function toggleNotes(){const on=document.getElementById('app').classList.toggle('show-notes');document.getElementById('notesBtn').setAttribute('aria-pressed',on);}
+  document.getElementById('notesBtn').onclick=toggleNotes;
+
+  // clock
+  let start=null;
+  const toSec=t=>{const [m,s]=t.split(':').map(Number);return m*60+s;};
+  const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+  function tick(){
+    if(!start)return;
+    const s=(Date.now()-start)/1000;
+    document.getElementById('elapsed').textContent=fmt(s);
+    const next=stages[cur+1];
+    const late=next && s>toSec(next.dataset.target)+30;
+    document.getElementById('clock').classList.toggle('late',!!late || s>1500);
+  }
+  document.getElementById('clockBtn').onclick=function(){
+    if(start){start=null;this.textContent='Start clock';document.getElementById('elapsed').textContent='0:00';document.getElementById('clock').classList.remove('late');}
+    else{start=Date.now();this.textContent='Reset clock';tick();}
+  };
+  setInterval(tick,1000);
+
+  // reveal plans
+  document.querySelectorAll('[data-reveal]').forEach(b=>b.onclick=()=>{
+    const s=b.closest('.stage');const on=s.classList.toggle('revealed');
+    b.textContent=on?'Hide the tells':'Reveal + show the tells';
+  });
+  // flip clues
+  document.querySelectorAll('.clue').forEach(c=>c.onclick=()=>c.classList.toggle('flipped'));
+  // numbers
+  document.querySelectorAll('[data-count-run]').forEach(b=>b.onclick=()=>{
+    const s=b.closest('.stage');
+    if(b.dataset.ran){
+      delete b.dataset.ran;b.textContent='Run the numbers';
+      s.querySelectorAll('.bar i').forEach(i=>i.style.width='0');
+      s.querySelectorAll('[data-count]').forEach(el=>el.textContent='0%');
+      return;
+    }
+    b.dataset.ran='1';b.textContent='Reset to zero';
+    s.querySelectorAll('.bar i').forEach(i=>{i.style.width='0';requestAnimationFrame(()=>requestAnimationFrame(()=>i.style.width=i.dataset.w+'%'));});
+    s.querySelectorAll('[data-count]').forEach(el=>{
+      const end=+el.dataset.count;const t0=performance.now();
+      const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(reduce){el.textContent=end+'%';return;}
+      (function step(t){const p=Math.min(1,(t-t0)/1200);el.textContent=Math.round(end*p)+'%';if(p<1)requestAnimationFrame(step);})(t0);
+    });
+  });
+  // paste cards
+  document.querySelectorAll('.prompt').forEach(p=>p.onclick=()=>p.classList.toggle('open'));
+  // swap
+  const swap=document.getElementById('swap');
+  swap.onclick=()=>{const on=swap.classList.toggle('done');swap.querySelector('.tap').textContent=on?'Tap to undo':'Tap to rewrite it';};
+  const robot=document.getElementById('robotSwap');
+  robot.onclick=()=>{const on=robot.classList.toggle('done');robot.querySelector('.tap').textContent=on?'Tap to undo':'Tap to train it';};
+  // sort
+  const order=['pool','green','yellow','red'];
+  const binEl=k=>document.querySelector('[data-bin="'+k+'"]');
+  document.querySelectorAll('.task').forEach(t=>{
+    let dragged=false;
+    t.addEventListener('dragstart',e=>{dragged=true;e.dataTransfer.setData('text/plain',t.id);});
+    t.addEventListener('dragend',()=>setTimeout(()=>dragged=false,0));
+    t.addEventListener('click',()=>{if(dragged)return;const k=t.parentElement.dataset.bin;binEl(order[(order.indexOf(k)+1)%order.length]).appendChild(t);});
+  });
+  document.querySelectorAll('[data-bin]').forEach(b=>{
+    b.addEventListener('dragover',e=>{e.preventDefault();b.classList.add('over');});
+    b.addEventListener('dragleave',()=>b.classList.remove('over'));
+    b.addEventListener('drop',e=>{e.preventDefault();b.classList.remove('over');const t=document.getElementById(e.dataTransfer.getData('text/plain'));if(t)b.appendChild(t);});
+  });
+  const keyBtn=document.getElementById('keyBtn'),key=document.getElementById('key');
+  keyBtn.onclick=()=>{key.hidden=!key.hidden;keyBtn.setAttribute('aria-expanded',!key.hidden);keyBtn.textContent=key.hidden?'Show suggested answers':'Hide suggested answers';};
+  // Q&A
+  const BRIEF=`You are answering live questions from pre-service teachers (education majors in field placements and student teaching) at East Stroudsburg University's College of Education, Pennsylvania, during a workshop called "Use of AI in Planning." The presenter types their questions. Answer as a knowledgeable, plain-spoken guide on the ethics and law of using AI in lesson planning and with student information.
+
+HOW TO ANSWER
+- 3 to 6 short sentences, plain text only (no markdown, no bullet symbols, no headings). Readable on a projector.
+- Lead with a direct answer (yes / no / it depends, and on what). Then the reason. Name the specific source when you rely on one below (e.g. "FERPA", "22 Pa. Code § 235.5a").
+- Stick to the reference notes below. If something isn't covered there, say plainly that you don't know or that it varies, and say who to ask (host teacher, host district's policy, university supervisor, course instructor). Never invent a policy, statute section, or quote.
+- You are not a lawyer; for a real situation, point them to their host district and supervisor. Say this briefly, not every time.
+- If the question itself contains identifying details about a real student, point that out first, gently.
+- Encourage the habit of verifying AI output, including yours.
+
+REFERENCE NOTES (current as of October 2026)
+FERPA (federal): protects the privacy of students' education records and personally identifiable information (names, plus details that could identify a student such as grades, scores, behavior notes, disability or IEP information). Disclosing it to an outside party without consent or a legal exception is generally not allowed. A consumer chatbot is an outside service, not a school official, unless the district has an agreement with it. Safe practice: never enter identifiable student information into AI tools the district hasn't approved; describe needs, not names.
+IDEA (federal special education law): adds confidentiality protections for special-education records. A student's IEP is developed by the IEP team (34 CFR § 300.320 covers IEP contents); accommodations and goals come from the IEP and the team, not from a chatbot. Pre-service teachers should not paste IEP content into AI tools.
+Pennsylvania Code of Professional Practice and Conduct for Educators, 22 Pa. Code Chapter 235 (applies to professional educators; it is the standard these students will be held to once certified): § 235.5a(a) "The primary professional obligation of educators is to the students they serve." § 235.5a(b)(9) educators shall not knowingly or intentionally misrepresent subject matter or curriculum. § 235.5a(b)(10) shall respect a student's right to privacy concerning student records and confidential communications. § 235.5c(4) shall not intentionally or knowingly falsify a document or make a misrepresentation.
+Pennsylvania state guidance: as of spring 2026, the Pennsylvania Department of Education had not issued official AI guidance for K-12 schools; it had shared questions districts should consider. State lawmakers from both parties were drafting AI-in-education and student-privacy rules, not yet enacted. In January 2026 the General Assembly's Joint State Government Commission published AI advisory recommendations that include keeping the student-teacher relationship central, adopting classroom AI only with evidence it helps students, and professional development for educators on AI ethics. Because there are no state rules yet, the host district's own board policy governs; many PA districts have a generative-AI policy, often numbered 815.1. Student teachers are guests and follow the host district's policy.
+Federal: the U.S. Department of Education issued AI guidance in July 2025 saying AI uses must follow existing law and stressing responsible use, privacy, and parent and teacher engagement.
+ESU: ESU's Academic Integrity Policy defines misconduct to include presenting as one's own the ideas or works of another without proper acknowledgment. It does not name AI specifically; course syllabi and instructors set AI rules for each course. No ESU-wide or PASSHE system-wide AI policy was found when this workshop was prepared; say you don't know of one and to check with their instructor. For comparison, Millersville University (another PASSHE school) adopted an AI acceptable-use policy in December 2025 that bars entering personally identifiable information into public AI tools and requires citing AI-generated content with instructor approval.
+Professional field: the American Association of Colleges for Teacher Education (AACTE) released an AI framework for educator preparation in August 2026: AI should support, not replace, educators' expertise and judgment; educators stay responsible for instructional decisions, student privacy, and culturally responsive practice.
+Research: UMass Amherst researchers (Maloy and Trust, 2025) analyzed 310 AI-generated lesson plans: about 45% of activities asked students only to remember or recall; 2% asked them to evaluate. Their advice: develop your own ideas first, then use AI to brainstorm or get feedback.
+Workshop's position: use AI as a thinking partner, never a replacement for thinking. Think first, prompt second, protect kids, own the plan. Add a one-line AI disclosure to any plan where AI helped.`;
+  const qaLog=document.getElementById('qaLog'),qaEmpty=document.getElementById('qaEmpty'),qaInput=document.getElementById('qaInput'),qaAsk=document.getElementById('qaAsk'),qaStop=document.getElementById('qaStop');
+  let turns=[],qaCtl=null,sampleFn=null,qaOff=false;
+  (async()=>{try{sampleFn=await window.claude?.use?.('sample');}catch(e){sampleFn=null;} if(!sampleFn) qaUnavailable();})();
+  function qaUnavailable(){qaOff=true;qaEmpty.textContent='Live AI answers run only in the presenter’s version of this deck. In the room, the presenter types the group’s questions here.';qaAsk.disabled=true;}
+  async function ask(q){
+    q=q.trim(); if(!q||qaOff) return;
+    if(!sampleFn){qaUnavailable();return;}
+    qaEmpty.hidden=true;
+    const qEl=document.createElement('p');qEl.className='qa-q';qEl.textContent='Q: '+q;
+    const aEl=document.createElement('div');aEl.className='qa-a wait';aEl.textContent='Thinking…';
+    qaLog.append(qEl,aEl);aEl.scrollIntoView({block:'nearest'});
+    turns.push({role:'user',content:q});
+    const recent=turns.slice(-6);
+    qaCtl=new AbortController();qaAsk.disabled=true;qaStop.hidden=false;qaInput.value='';
+    try{
+      const {text}=await sampleFn([{role:'user',content:BRIEF+'\n\nThe first question follows in the next message. Answer each question in turn.'},...recent],{modelTier:'quick',cache:false,signal:qaCtl.signal,onText:({text})=>{aEl.classList.remove('wait');aEl.textContent=text;}});
+      aEl.classList.remove('wait');aEl.textContent=text;turns.push({role:'assistant',content:text});
+    }catch(e){
+      aEl.classList.remove('wait');
+      const keep=e&&e.text;aEl.textContent=keep||'';
+      const msg={cancelled:'Stopped.',not_granted:'Claude wasn’t allowed for this page, so live answers are off. Take this one yourself.',sampling_disabled:'Live answers aren’t available on this account. Take this one yourself.',rate_limited:'Too many questions too fast. Give it a minute, then ask again.',session_expired:'Sign in to Claude again, then ask again.',refused:'It declined that one. Try rewording the question.'}[e&&e.code]||'Something interrupted the answer. Try again, or take this one yourself.';
+      const n=document.createElement('p');n.className='qa-note';n.textContent=msg;aEl.after(n);
+      if(!keep) aEl.remove();
+      if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(e&&e.code)) qaOff=true,qaAsk.disabled=true;
+      turns.pop();
+    }finally{ if(!qaOff) qaAsk.disabled=false; qaStop.hidden=true; }
+  }
+  document.getElementById('qaForm').addEventListener('submit',e=>{e.preventDefault();ask(qaInput.value);});
+  qaStop.onclick=()=>qaCtl?.abort();
+  document.querySelectorAll('.qa-chip').forEach(c=>c.onclick=()=>ask(c.textContent));
+  document.getElementById('qaClear').onclick=()=>{qaCtl?.abort();turns=[];qaLog.querySelectorAll('.qa-q,.qa-a,.qa-note').forEach(n=>n.remove());qaEmpty.hidden=false;};
+  // takeaway
+  const lines=[...document.querySelectorAll('#steps4 li')];
+  document.getElementById('stepBtn').onclick=function(){
+    const n=lines.findIndex(l=>!l.classList.contains('on'));
+    if(n===-1){lines.forEach(l=>l.classList.remove('on'));this.textContent='Next line';return;}
+    lines[n].classList.add('on');if(n===lines.length-1)this.textContent='Reset';
+  };
+  go(0);
+})();
+</script>
+
+</body></html>
