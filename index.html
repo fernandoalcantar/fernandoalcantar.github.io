@@ -241,6 +241,8 @@ footer{background:var(--dark);color:#7d8388;font-size:13px;padding-bottom:36px;b
 .card.svcc .d .sv{display:none}
 .svc-mode .card .d .sv,.svc-mode .card .d .ai,.lead-mode .card .d .sv{display:none}
 .lens button i.h{background:var(--svc);animation:none;box-shadow:none}
+.lens button i.l{background:var(--acc);animation:none;box-shadow:none}
+.lens button[aria-pressed=true] i.l{background:#0b1014}
 .lens button[aria-pressed=true] i.h{background:#0b1014}
 .lens.m-lead .pill{background:var(--acc)}
 .lens.m-svc .pill{background:var(--svc)}
@@ -290,7 +292,7 @@ footer{background:var(--dark);color:#7d8388;font-size:13px;padding-bottom:36px;b
   <div class="hero-body pad">
     <p class="eyebrow">Ed.D. Candidate · Change &amp; AI Literacy Leader</p>
     <h1>Helping people and institutions adopt AI in ways that make them <em>more capable,</em> not less.</h1>
-    <div class="roles"><a href="#timeline" data-lens="lead" style="--c:var(--acc)"><i></i>Organizational change</a><a href="#timeline" data-lens="ai" style="--c:var(--ai)"><i></i>AI literacy &amp; policy</a><a href="#library" style="--c:#c9d1d6"><i></i>Research</a><a href="#timeline" data-lens="svc" style="--c:var(--svc)"><i></i>Service &amp; community</a></div>
+    <div class="roles"><a href="#timeline" data-lens="lead" style="--c:var(--acc)"><i></i>Leadership &amp; change</a><a href="#timeline" data-lens="ai" style="--c:var(--ai)"><i></i>AI literacy &amp; policy</a><a href="#library" style="--c:#c9d1d6"><i></i>Research</a><a href="#timeline" data-lens="svc" style="--c:var(--svc)"><i></i>Service &amp; community</a></div>
     <a class="cue" href="#timeline"><i></i>Twenty years of leading people through change</a>
   </div>
 </header>
@@ -313,7 +315,7 @@ footer{background:var(--dark);color:#7d8388;font-size:13px;padding-bottom:36px;b
   <div class="stage">
     <div class="tl-top pad">
       <div class="tl-head"><div><h2>Leading people through change</h2><p><span class="sub-full">Twenty years of helping people, programs and institutions grow: partnerships, leadership curriculum, research, AI literacy and policy.</span><span class="sub-lead">How the work gets built: partnerships, programs and shared systems across institutions.</span><span class="sub-svc">The why: students, communities and belonging.</span><span class="sub-ai">An Ed.D. that became an AI research program, and practice that continues it: from Fall 2023, the first year of generative AI, to the vision ahead.</span> <span class="dk">Click a card for the story behind it, or slide through the years.</span><span class="mb">Tap a card for the story behind it, or slide through the years.</span></p></div>
-      <div class="lens" role="group" aria-label="Timeline view"><button type="button" data-m="all" aria-pressed="true">All</button><button type="button" data-m="lead" aria-pressed="false">Leadership</button><button type="button" data-m="ai" aria-pressed="false"><i aria-hidden="true"></i>AI</button><button type="button" data-m="svc" aria-pressed="false"><i class="h" aria-hidden="true"></i>Service</button><span class="pill" aria-hidden="true"></span></div></div>
+      <div class="lens" role="group" aria-label="Timeline view"><button type="button" data-m="all" aria-pressed="true">All</button><button type="button" data-m="lead" aria-pressed="false"><i class="l" aria-hidden="true"></i>Leadership</button><button type="button" data-m="ai" aria-pressed="false"><i aria-hidden="true"></i>AI</button><button type="button" data-m="svc" aria-pressed="false"><i class="h" aria-hidden="true"></i>Service</button><span class="pill" aria-hidden="true"></span></div></div>
       <div class="slider"><label for="yr" class="lbl">Move through time</label><div class="srange"><input type="range" id="yr" min="0" max="1" value="0" step="1" aria-describedby="count"><div class="smarks" id="smarks"></div></div></div>
     </div>
     <div class="lane"><div class="track" id="track"></div></div>
