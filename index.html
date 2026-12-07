@@ -45,10 +45,10 @@ nav.top{position:relative;z-index:2}
 .roles{font:600 16.5px var(--head);margin:0 0 28px;display:flex;gap:10px 22px;flex-wrap:nowrap;white-space:nowrap}
 @media (min-width:981px){.roles{font-size:clamp(12px,1.3vw,16.5px);gap:10px clamp(12px,1.7vw,22px)}}
 @media (max-width:980px){.roles{font-size:15px;gap:10px 18px}}
-@media (max-width:560px){.roles{display:grid;grid-template-columns:auto auto;justify-content:start;gap:8px 22px}}
-.roles span:nth-child(odd){color:var(--acc)}
+@media (max-width:560px){.roles{flex-wrap:wrap;white-space:normal;font-size:14px;gap:8px 16px}.roles a{white-space:nowrap}}
+.roles a{color:#eef1f3;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:color .2s}.roles a i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c);flex:none}.roles a:hover{color:var(--c)}
 .cue{display:inline-flex;align-items:center;gap:12px;font:500 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:#dfe3e6}
-.cue i{display:block;width:44px;height:1px;background:var(--acc)}
+.cue i{display:block;width:44px;height:2px;background:linear-gradient(90deg,var(--acc),var(--ai),var(--svc))}
 .cue:hover{color:var(--acc)}
 
 /* ---------- Credentials band ---------- */
@@ -290,7 +290,7 @@ footer{background:var(--dark);color:#7d8388;font-size:13px;padding-bottom:36px;b
   <div class="hero-body pad">
     <p class="eyebrow">Ed.D. Candidate · Change &amp; AI Literacy Leader</p>
     <h1>Helping people and institutions adopt AI in ways that make them <em>more capable,</em> not less.</h1>
-    <div class="roles"><span>Organizational change</span><span>AI literacy</span><span>Research</span><span>Policy</span></div>
+    <div class="roles"><a href="#timeline" data-lens="lead" style="--c:var(--acc)"><i></i>Organizational change</a><a href="#timeline" data-lens="ai" style="--c:var(--ai)"><i></i>AI literacy &amp; policy</a><a href="#library" style="--c:#c9d1d6"><i></i>Research</a><a href="#timeline" data-lens="svc" style="--c:var(--svc)"><i></i>Service &amp; community</a></div>
     <a class="cue" href="#timeline"><i></i>Twenty years of leading people through change</a>
   </div>
 </header>
@@ -692,6 +692,7 @@ function setMode(m){
   if (RM) swap(); else { stage.classList.add('swap'); setTimeout(swap, 230); }
 }
 lens.addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) setMode(b.dataset.m); });
+document.querySelectorAll('.roles a[data-lens]').forEach(a => a.addEventListener('click', () => setMode(a.dataset.lens)));
 requestAnimationFrame(sizePill); document.fonts && document.fonts.ready.then(sizePill);
 
 function layoutRows(){
