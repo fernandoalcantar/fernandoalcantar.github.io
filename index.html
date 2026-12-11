@@ -43,11 +43,17 @@ nav.top{position:relative;z-index:2}
 .hero h1{font:600 clamp(32px,3.5vw,52px)/1.14 var(--head);margin:0 0 22px;letter-spacing:-.01em}
 .hero h1 em{font-style:normal;color:var(--acc)}
 .hero.l-ai h1 em{color:var(--ai)}.hero.l-svc h1 em{color:var(--svc)}
-.roles{font:600 16.5px var(--head);margin:0 0 28px;display:flex;gap:10px 22px;flex-wrap:nowrap;white-space:nowrap}
-@media (min-width:981px){.roles{font-size:clamp(12px,1.3vw,16.5px);gap:10px clamp(12px,1.7vw,22px)}}
-@media (max-width:980px){.roles{font-size:15px;gap:10px 18px}}
-@media (max-width:560px){.roles{flex-wrap:wrap;white-space:normal;font-size:14px;gap:8px 16px}.roles a{white-space:nowrap}}
-.roles a{color:#eef1f3;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:color .2s}.roles a i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c);flex:none}.roles a:hover{color:var(--c)}
+.hlens{display:flex;align-items:center;gap:14px;margin:0 0 28px;flex-wrap:wrap}
+.hlens>span{font:500 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#9aa3a9}
+.hlens .seg{display:inline-flex;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:4px;gap:2px;backdrop-filter:blur(4px)}
+.hlens button{background:none;border:0;border-radius:999px;color:#eef1f3;font:600 14.5px var(--head);padding:8px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:background .25s,color .25s;white-space:nowrap}
+.hlens button i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);flex:none}
+.hlens button:hover{background:rgba(255,255,255,.08)}
+.hlens button[aria-pressed=true]{background:var(--c,#e8ecee);color:#0b1014}
+.hlens button[aria-pressed=true] i{background:#0b1014;box-shadow:none}
+.hlens button[data-m=all]{--c:#e8ecee}
+@media (max-width:560px){.hlens button{padding:7px 11px;font-size:13px}}
+.hero h1{transition:opacity .25s}.hero h1.fade{opacity:0}
 .cue{display:inline-flex;align-items:center;gap:12px;font:500 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:#dfe3e6}
 .cue i{display:block;width:44px;height:2px;background:linear-gradient(90deg,var(--acc),var(--ai),var(--svc))}
 .cue:hover{color:var(--acc)}
@@ -293,7 +299,7 @@ footer{background:var(--dark);color:#7d8388;font-size:13px;padding-bottom:36px;b
   <div class="hero-body pad">
     <p class="eyebrow">Ed.D. Candidate · Change, AI Literacy &amp; Community Leader</p>
     <h1>Helping people and institutions grow <em>more capable,</em> together.</h1>
-    <div class="roles"><a href="#timeline" data-lens="lead" style="--c:var(--acc)"><i></i>Leadership &amp; change</a><a href="#timeline" data-lens="ai" style="--c:var(--ai)"><i></i>AI literacy &amp; policy</a><a href="#library" style="--c:#c9d1d6"><i></i>Research</a><a href="#timeline" data-lens="svc" style="--c:var(--svc)"><i></i>Service &amp; community</a></div>
+    <div class="hlens"><span>View as</span><div class="seg" role="group" aria-label="View as"><button type="button" data-m="all" aria-pressed="true">All</button><button type="button" data-m="lead" aria-pressed="false" style="--c:#38a2d8"><i></i>Leadership</button><button type="button" data-m="ai" aria-pressed="false" style="--c:var(--ai)"><i></i>AI</button><button type="button" data-m="svc" aria-pressed="false" style="--c:var(--svc)"><i></i>Service</button></div></div>
     <a class="cue" href="#timeline"><i></i>Twenty years of leading people through change</a>
   </div>
 </header>
@@ -688,6 +694,7 @@ function setMode(m){
   if (m===mode) return;
   mode = m;
   if (typeof setHero==='function') setHero(m);
+  document.querySelectorAll('.hlens button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m===m));
   lens.className = 'lens m-'+m; section.classList.toggle('ai-mode', m==='ai'); section.classList.toggle('lead-mode', m==='lead'); section.classList.toggle('svc-mode', m==='svc');
   lensBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.m===m)); sizePill();
   const swap = () => {
@@ -702,7 +709,7 @@ function setMode(m){
   if (RM) swap(); else { stage.classList.add('swap'); setTimeout(swap, 230); }
 }
 lens.addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) setMode(b.dataset.m); });
-document.querySelectorAll('.roles a[data-lens]').forEach(a => a.addEventListener('click', () => setMode(a.dataset.lens)));
+const hBtns=[...document.querySelectorAll('.hlens button')]; hBtns.forEach(b => b.addEventListener('click', () => setMode(b.dataset.m)));
 requestAnimationFrame(sizePill); document.fonts && document.fonts.ready.then(sizePill);
 
 function layoutRows(){
@@ -869,7 +876,7 @@ const heroEl = document.querySelector('header.hero'), heroBody = heroEl.querySel
 function setHero(m){
   const H = HERO[m] || HERO.all;
   heroEl.classList.remove('l-lead','l-ai','l-svc'); if (m!=='all') heroEl.classList.add('l-'+m);
-  heroBody.querySelector('.eyebrow').innerHTML = H[0]; heroBody.querySelector('h1').innerHTML = H[1];
+  const h1 = heroBody.querySelector('h1'); heroBody.querySelector('.eyebrow').innerHTML = H[0]; h1.classList.add('fade'); setTimeout(()=>{ h1.innerHTML = H[1]; h1.classList.remove('fade'); }, matchMedia('(prefers-reduced-motion:reduce)').matches?0:180);
 }
 (function(){
   const q = (new URLSearchParams(location.search).get('lens')||'').toLowerCase();
