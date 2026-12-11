@@ -67,6 +67,7 @@ nav.top{position:relative;z-index:2}
 .cr small{display:block;font:500 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--acc-d);margin-bottom:8px}
 .cr b{display:block;font:600 17px/1.3 var(--head)}
 .cr p{margin:6px 0 0;color:var(--mut);font-size:14px;line-height:1.45}
+.cr .lang{font:500 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--acc-d);margin-top:10px}
 .cr .diss{font:600 19px/1.3 var(--head)}
 .nums{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px}
 .nums b{font:700 26px/1 var(--head)!important}
@@ -278,6 +279,7 @@ footer{background:var(--dark);color:#7d8388;font-size:13px;padding-bottom:36px;b
 .card .seen{position:absolute;top:10px;right:12px;width:7px;height:7px;border-radius:50%;background:var(--acc);opacity:0;transition:opacity .3s}
 .card.visited .seen{opacity:.9}
 .card .more{display:block;margin-top:6px;font:500 11px var(--mono);color:var(--acc);letter-spacing:.04em}
+.detail .pq{margin:0 0 12px;font:500 16px/1.45 var(--head);color:#fff;font-style:italic}
 .detail .story{border-left:2px solid var(--acc);padding:2px 0 2px 12px;margin:0 0 12px;color:#e8ecee;font-size:14.5px}
 .detail .src{margin:-4px 0 12px;font:500 12px var(--mono);letter-spacing:.04em}.detail .src a{color:var(--acc);text-decoration:none;border-bottom:1px solid currentColor}.detail .src a:hover{opacity:.8}
 .detail .story b{font:500 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--acc);display:block;margin-bottom:2px}
@@ -307,7 +309,7 @@ footer{background:var(--dark);color:#7d8388;font-size:13px;padding-bottom:36px;b
 
 <section class="band" id="credentials" aria-label="Credentials">
   <div class="band-in pad">
-    <div class="cr"><small>Ed.D. candidate · dissertation</small><span class="diss">Ethical and Pedagogical Applications of Artificial Intelligence</span><p>Educational Leadership &amp; Administration, East Stroudsburg University</p></div>
+    <div class="cr"><small>Ed.D. candidate · dissertation</small><span class="diss">Ethical and Pedagogical Applications of Artificial Intelligence</span><p>Educational Leadership &amp; Administration, East Stroudsburg University</p><p class="lang">Fully bilingual · English &amp; Spanish</p></div>
     <div class="cr"><small>Current role</small><b>Director, Student Involvement &amp; Leadership Development</b><p>East Stroudsburg University, since 2015</p></div>
     <div class="cr"><small>AI governance</small><b>President’s AI Recommendation Committee</b><p>Author, AI Guidelines for the Dissertation Process</p></div>
     <div class="cr"><small>Scale of change work</small><div class="nums">
@@ -362,11 +364,11 @@ const E = [
  {id:'apu', s:'o', d:'2000-06-01', when:'2000–2008', year:'2000',
   t:'Builds a tri-national partnership program',
   body:'As Senior Coordinator of North American Partnerships at Azusa Pacific University, grows a partnership program across Mexico, the U.S. and Canada to more than 8,000 participants a year.',
-  ev:['8,000+ participants a year','Hundreds of academic, civic and nonprofit partners','Entry agreement with Mexico’s National Migration Institute'], w:[St,S,A], peek:'Promoted from Coordinator of Mexico Relations. The role spans Mexico relations, immigration, marketing and media, and student development, with monthly time on site in Mexicali and Ensenada.'},
+  ev:['8,000+ participants a year','Hundreds of academic, civic and nonprofit partners'], w:[St,S,A], peek:'Promoted from Coordinator of Mexico Relations. The role spans Mexico relations, immigration, marketing and media, and student development, with monthly time on site in Mexicali and Ensenada.'},
  {id:'mano', s:'s', d:'2000-06-02', when:'APU · 2000–2008', year:'2000',
   t:'Creates Mano Hermana with the City of Mexicali',
   body:'A service partnership with the City of Mexicali: 3,000+ volunteers build homes and renovate schools, parks and the city zoo, and support programs at a prison, women’s shelters, rehab centers, an orphanage and a hospice.',
-  ev:['3,000+ volunteers','Homes, schools, parks and the city zoo','Prison, shelters, rehab centers, orphanage, hospice'], w:[St,A]},
+  ev:['3,000+ volunteers','Homes, schools, parks and the city zoo','Prison, shelters, rehab centers, orphanage, hospice','Overnight agreement with Mexico’s National Institute of Migration (INM) kept 5,000+ participants in the country legally','Honored guest at the State of the City address'], w:[St,A], peek:'One Easter, a Mexicali newspaper ran a cartoon of a man in a hammock, dreaming of foreigners sweeping his street. Asked by the mayor’s office to defend the program at that afternoon’s press conference, the answer was no: city government wasn’t taking part. Within the hour, every department head was at the table, agreeing that residents needed to see their own leaders doing the work. From then on, public works, police and DIF (Mexico’s family services agency) co-led every project, and coverage shifted from calling the program a “threat” to “an example to the world in service to the community.”'},
  {id:'jordan1', s:'s', d:'2001-06-01', when:'APU · 2001', year:'2001',
   t:'Joins a cross-cultural team in Jordan',
   body:'A summer as cross-cultural ambassadors with APU’s Focus International program, serving on staff for the summer camp season: program development, camp staffing and mentoring student teams.',
@@ -392,7 +394,7 @@ const E = [
  {id:'cle', s:'o', d:'2008-06-01', when:'2008–2011', year:'2008',
   t:'Leads youth leadership across 8 districts',
   body:'Director of Leadership Development for Young People at the Center for Leadership Excellence, leading programs across 8 districts in California, Hawaii, Guam and Saipan on a $250,000 budget. Participation grows 200%.',
-  ev:['8 districts, four time zones','$250,000 budget','200% participation growth'], peek:'While at the Center for Leadership Excellence, founds Spanglish, a national Latino leadership conference.', w:[St,S]},
+  ev:['8 districts, four time zones','$250,000 budget','200% participation growth','Coalition with six ethnic caucuses','Youth delegation to a global gathering in Berlin','Founded Spanglish, a national Latino leadership conference'], svc:true, peek:'Before building anything: listening roundtables in all 8 districts and one-on-ones with youth workers and caucus leaders. Leaders of six ethnic caucuses (Hispanic, Black, Korean, Japanese, Filipino and Pacific Islander) said they were invited to attend, but not to decide. The work is rebuilt around their voices, and seven groups that had stopped working together come back as one coalition.', quote:'Recognized for developing “the most empowered and engaged group of young leaders we’ve ever seen.”', w:[St,S]},
  {id:'usu', s:'o', d:'2012-06-01', when:'2012–2013', year:'2012',
   t:'Builds a five-course leadership minor across two campuses',
   body:'Director of Student Life, Leadership & Involvement at Utah State University Eastern. Works with the Associate Provost and deans to build an academic leadership minor, and manages a $1.2M budget across two campuses.',
@@ -611,7 +613,7 @@ const LIB = {
   {k:'Curriculum · 2026', t:'Educator Pathways', c:'path', f:'The principles hold everywhere. What changes is who carries the obligation.', ai:true, p:'Two pathways, K-12 future educators and ESU faculty, built on a crosswalk of the U.S. Department of Labor’s AI Literacy Framework and curated federal, state, research and practitioner resources.', more:['Start here: the crosswalk of five federal AI literacy principles','K-12 and Higher Ed pathways','17 resources tagged by source type'], href:'internship/#educators'},
   {k:'Student workshops · 2026', t:'College of Education student workshops', c:'steps', f:'AI as a coach, not a substitute: students keep their voice, examples and judgment.', ai:true, p:'Hands-on sessions for College of Education students: ChatGPT for career development with graduating seniors, and “Use of AI in Planning” on who is really planning the lesson.', more:['ChatGPT for Career Development: résumé, cover letter and interview prep (practicum, Mar 16, 2026)','Use of AI in Planning: AI in lesson planning'], links:[{u:'work/ai-in-planning/', t:'Use of AI in Planning deck'},{u:'ChatGPT_Career_Development_Practicum_Deck.pdf', t:'Career Development deck (PDF)'}]},
   {k:'Vision · proposal', t:'CHAI: Center for Human-AI Integration', c:'trio', f:'Beyond AI denial and AI hype: technology that serves human development and institutional purpose.', ai:true, p:'A proposed center grown from the doctoral research: a living lab where faculty, staff and students learn, experiment and solve real institutional problems together, instead of relying on one-off workshops.', more:['Human: readiness, professional identity, agency and ethics','Skill: AI literacy, human-AI collaboration, redesigned assignments and workflows','Culture: communities of practice, policy and inclusive participation','Grounded in self-efficacy, organizational change, adult learning and diffusion of innovation','A proposal, not yet built']},
-  {k:'Organizational change · ESU', t:'Leadership by Design', c:'tracks', f:'Five tracks, 14 offices, two cohorts of 25, and an AI literacy track.', ai:false, p:'A five-track leadership credential co-delivered by 14 campus offices: shared outcomes, shared ownership, one student experience.', more:['Five tracks','14 offices','Campus-wide credential'], href:'https://www.esu.edu/leadership'},
+  {k:'Organizational change · ESU', t:'Leadership by Design', c:'tracks', f:'Five tracks, 14 offices, two cohorts of 25, and an AI literacy track.', ai:false, p:'A five-track leadership credential, including a Civic Engagement track, co-delivered by 14 campus offices: shared outcomes, shared ownership, one student experience.', more:['Five tracks','14 offices','Campus-wide credential'], href:'https://www.esu.edu/leadership'},
   {k:'Organizational change · ESU', t:'Programming Board', c:'bars', f:'13 departments, one shared calendar. Average attendance grew from 45 to 350 per event, peaking at 900 in 2026.', ai:false, p:'Founded and chaired a network of 13 departments that meets monthly: Campus Life, Career, Multicultural, Health & Wellness, Student Conduct, Recreation, Outdoors, Athletics, the Library, Fine Arts and more.', more:['Fewer time conflicts','Shared knowledge of resources','Campus-wide collaboration','First Six Weeks calendar, fall and spring','Online campus calendar','45 to 350 per event']}
  ]},
  built:{label:'Built with AI', items:[
@@ -734,7 +736,7 @@ function render(i){
   cards.forEach((c,k) => c.classList.toggle('on', k===i)); stems.forEach((c,k) => c.classList.toggle('on', k===i));
   detail.classList.toggle('aic', clsOf(e)===' aic'); detail.classList.toggle('svcc', clsOf(e)===' svcc');
   detail.innerHTML = `<div class="meta">${esc(e.when)}${e.s!=='v'?' · '+esc(STRANDS[e.s]):''}${e.fu?' · scheduled':''}</div>
-    <h3>${esc(e.t)}</h3><p>${esc(bodyOf(e))}</p>${peekOf(e)?`<p class="story"><b>Behind the story</b>${esc(peekOf(e))}</p>`:''}${e.link?`<p class="src"><a href="${esc(e.link.u)}" target="_blank" rel="noopener">${esc(e.link.t)} ↗</a></p>`:''}
+    <h3>${esc(e.t)}</h3><p>${esc(bodyOf(e))}</p>${peekOf(e)?`<p class="story"><b>Behind the story</b>${esc(peekOf(e))}</p>`:''}${e.quote?`<p class="pq">${esc(e.quote)}</p>`:''}${e.link?`<p class="src"><a href="${esc(e.link.u)}" target="_blank" rel="noopener">${esc(e.link.t)} ↗</a></p>`:''}
     <div class="ev">${e.ev.map(x=>`<span>${esc(x)}</span>`).join('')}</div>
     <div class="ev with"><em>With</em>${e.w.map(x=>`<span class="w">${x}</span>`).join('')}</div>`;
   bigyear.textContent = /^\d{4}$/.test(e.year) ? e.year : ((e.when.match(/\d{4}/)||[e.year])[0]);
