@@ -56,6 +56,7 @@ nav.top{position:relative;z-index:2}
 .hero h1{transition:opacity .25s}.hero h1.fade{opacity:0}
 .cue{display:inline-flex;align-items:center;gap:12px;font:500 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:#dfe3e6}
 .cue i{display:block;width:44px;height:2px;background:linear-gradient(90deg,var(--acc),var(--ai),var(--svc))}
+.cues{display:flex;align-items:center;flex-wrap:wrap;gap:10px 28px}.rlink{font:500 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#9aa3a9;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.2);padding-bottom:2px;transition:color .2s,border-color .2s}.rlink:hover{color:#fff;border-color:#fff}
 .cue:hover{color:var(--acc)}
 
 /* ---------- Credentials band ---------- */
@@ -300,7 +301,7 @@ footer{background:var(--dark);color:#7d8388;font-size:13px;padding-bottom:36px;b
     <p class="eyebrow">Ed.D. Candidate · Change, AI Literacy &amp; Community Leader</p>
     <h1>Helping people and institutions grow <em>more capable,</em> together.</h1>
     <div class="hlens"><span>View as</span><div class="seg" role="group" aria-label="View as"><button type="button" data-m="all" aria-pressed="true">All</button><button type="button" data-m="lead" aria-pressed="false" style="--c:#38a2d8"><i></i>Leadership</button><button type="button" data-m="ai" aria-pressed="false" style="--c:var(--ai)"><i></i>AI</button><button type="button" data-m="svc" aria-pressed="false" style="--c:var(--svc)"><i></i>Service</button></div></div>
-    <a class="cue" href="#timeline"><i></i>Twenty years of leading people through change</a>
+    <div class="cues"><a class="cue" href="#timeline"><i></i>Twenty years of leading people through change</a><a class="rlink" href="#library" data-tab="research">Research ↓</a></div>
   </div>
 </header>
 
@@ -883,6 +884,8 @@ function setHero(m){
   const m = {leadership:'lead', lead:'lead', ai:'ai', service:'svc', svc:'svc'}[q];
   if (m) setMode(m);
 })();
+
+document.querySelectorAll('a[data-tab]').forEach(a=>a.addEventListener('click',()=>{const b=document.querySelector(`#library [data-k="${a.dataset.tab}"]`); if(b) b.click();}));
 </script>
 </body>
 </html>
