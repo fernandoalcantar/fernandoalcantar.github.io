@@ -291,8 +291,8 @@ footer{background:var(--dark);color:#7d8388;font-size:13px;padding-bottom:36px;b
     <div class="menu"><a href="#timeline">Timeline</a><a href="#library">Work</a><a href="#contact">Contact</a></div>
   </nav>
   <div class="hero-body pad">
-    <p class="eyebrow">Ed.D. Candidate · Change &amp; AI Literacy Leader</p>
-    <h1>Helping people and institutions adopt AI in ways that make them <em>more capable,</em> not less.</h1>
+    <p class="eyebrow">Ed.D. Candidate · Change, AI Literacy &amp; Community Leader</p>
+    <h1>Helping people and institutions grow <em>more capable,</em> together.</h1>
     <div class="roles"><a href="#timeline" data-lens="lead" style="--c:var(--acc)"><i></i>Leadership &amp; change</a><a href="#timeline" data-lens="ai" style="--c:var(--ai)"><i></i>AI literacy &amp; policy</a><a href="#library" style="--c:#c9d1d6"><i></i>Research</a><a href="#timeline" data-lens="svc" style="--c:var(--svc)"><i></i>Service &amp; community</a></div>
     <a class="cue" href="#timeline"><i></i>Twenty years of leading people through change</a>
   </div>
@@ -687,6 +687,7 @@ function sizePill(){ const b = lensBtns.find(x=>x.dataset.m===mode); pill.style.
 function setMode(m){
   if (m===mode) return;
   mode = m;
+  if (typeof setHero==='function') setHero(m);
   lens.className = 'lens m-'+m; section.classList.toggle('ai-mode', m==='ai'); section.classList.toggle('lead-mode', m==='lead'); section.classList.toggle('svc-mode', m==='svc');
   lensBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.m===m)); sizePill();
   const swap = () => {
@@ -857,19 +858,23 @@ document.querySelectorAll('[data-tab]').forEach(a => a.addEventListener('click',
 showLib('research');
 }
 
-/* tailored links: ?lens=leadership | ai | service */
+/* hero copy follows the lens; ?lens=leadership | ai | service opens on one */
+const HERO = {
+  all:['Ed.D. Candidate · Change, AI Literacy &amp; Community Leader','Helping people and institutions grow <em>more capable,</em> together.'],
+  lead:['Ed.D. Candidate · Organizational Change Leader','Bringing people and institutions together to build <em>what lasts.</em>'],
+  ai:['Ed.D. Candidate · AI Literacy &amp; Policy Leader','Helping people and institutions adopt AI in ways that make them <em>more capable,</em> not less.'],
+  svc:['Ed.D. Candidate · Civic &amp; Community Engagement Leader','Building communities where people <em>belong,</em> serve and lead.']
+};
+const heroEl = document.querySelector('header.hero'), heroBody = heroEl.querySelector('.hero-body');
+function setHero(m){
+  const H = HERO[m] || HERO.all;
+  heroEl.classList.remove('l-lead','l-ai','l-svc'); if (m!=='all') heroEl.classList.add('l-'+m);
+  heroBody.querySelector('.eyebrow').innerHTML = H[0]; heroBody.querySelector('h1').innerHTML = H[1];
+}
 (function(){
   const q = (new URLSearchParams(location.search).get('lens')||'').toLowerCase();
   const m = {leadership:'lead', lead:'lead', ai:'ai', service:'svc', svc:'svc'}[q];
-  if (!m) return;
-  const H = {
-    lead:['Ed.D. Candidate · Organizational Change Leader','Bringing people and institutions together to build <em>what lasts.</em>'],
-    ai:['Ed.D. Candidate · AI Literacy &amp; Policy Leader','Helping people and institutions adopt AI in ways that make them <em>more capable,</em> not less.'],
-    svc:['Ed.D. Candidate · Civic &amp; Community Engagement Leader','Building communities where people <em>belong,</em> serve and lead.']
-  }[m];
-  const hero = document.querySelector('.hero-body'); hero.closest('header').classList.add('l-'+m);
-  hero.querySelector('.eyebrow').innerHTML = H[0]; hero.querySelector('h1').innerHTML = H[1];
-  setMode(m);
+  if (m) setMode(m);
 })();
 </script>
 </body>
