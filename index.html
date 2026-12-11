@@ -42,6 +42,7 @@ nav.top{position:relative;z-index:2}
 .eyebrow{font:500 12.5px/1.5 var(--mono);letter-spacing:.06em;white-space:nowrap;text-transform:uppercase;color:#cfd3d6;margin:0 0 18px}
 .hero h1{font:600 clamp(32px,3.5vw,52px)/1.14 var(--head);margin:0 0 22px;letter-spacing:-.01em}
 .hero h1 em{font-style:normal;color:var(--acc)}
+.hero.l-ai h1 em{color:var(--ai)}.hero.l-svc h1 em{color:var(--svc)}
 .roles{font:600 16.5px var(--head);margin:0 0 28px;display:flex;gap:10px 22px;flex-wrap:nowrap;white-space:nowrap}
 @media (min-width:981px){.roles{font-size:clamp(12px,1.3vw,16.5px);gap:10px clamp(12px,1.7vw,22px)}}
 @media (max-width:980px){.roles{font-size:15px;gap:10px 18px}}
@@ -415,6 +416,10 @@ const E = [
   body:'A network of 13 ESU departments that meets monthly to share ideas and resources: Campus Life, Career, Multicultural, Health & Wellness, Student Conduct, Recreation, Outdoors, Athletics, the Library, Fine Arts and more. Average attendance grows from about 45 to 350 per event, peaking at 900 in 2026.',
   ev:['13 departments','Monthly cross-campus meetings','First Six Weeks calendar','45 to 350 per event'], w:[St,S],
   peek:'Each fall and spring the board produces the First Six Weeks calendar and fills the online campus calendar. Fewer events compete for the same time slot, staff learn what other offices offer, and collaboration spreads across campus.'},
+ {id:'volunteer', s:'s', d:'2016-09-01', when:'2016–2020', year:'2016',
+  t:'Volunteers in the community',
+  body:'Serves with Meals on Wheels and ANCLA Latina in Pennsylvania (2016–17), Bear Creek Lake State Park in Virginia (2017), Habitat for Humanity in Pennsylvania (2019) and FLECHA (2020).',
+  ev:['Meals on Wheels','ANCLA Latina','Bear Creek Lake State Park','Habitat for Humanity','FLECHA'], w:['Community']},
  {id:'dchi', s:'s', d:'2021-06-01', when:'ESU · 2021–present', year:'2021',
   t:'Becomes advisor of Delta Chi',
   body:'Takes on advising ESU’s Delta Chi chapter in 2021, as campus life returns after the pandemic, and continues as advisor today.',
@@ -428,7 +433,7 @@ const E = [
  {id:'fy', s:'o', d:'2024-09-01', when:'Fall 2024', year:'2024',
   t:'Redesigns the new-student experience',
   body:'Partners with ESU’s Vice President of Enrollment to rebuild the admitted- and new-student experience.',
-  ev:['900% increase in first-year engagement'], w:[St,S,A], peek:'A cross-division partnership between enrollment and student life.'},
+  ev:['900% increase in first-year engagement'], w:[St,S,A], svc:true, peek:'A cross-division partnership between enrollment and student life.'},
  {id:'edd', s:'r', d:'2023-09-01', when:'Fall 2023', year:'2023',
   t:'Begins the Ed.D. in Educational Leadership & Administration',
   body:'Doctoral study at East Stroudsburg University, starting with leadership theory and organizational culture.',
@@ -851,6 +856,21 @@ tabs.addEventListener('click', ev => { const b = ev.target.closest('button[data-
 document.querySelectorAll('[data-tab]').forEach(a => a.addEventListener('click', () => showLib(a.dataset.tab)));
 showLib('research');
 }
+
+/* tailored links: ?lens=leadership | ai | service */
+(function(){
+  const q = (new URLSearchParams(location.search).get('lens')||'').toLowerCase();
+  const m = {leadership:'lead', lead:'lead', ai:'ai', service:'svc', svc:'svc'}[q];
+  if (!m) return;
+  const H = {
+    lead:['Ed.D. Candidate · Organizational Change Leader','Bringing people and institutions together to build <em>what lasts.</em>'],
+    ai:['Ed.D. Candidate · AI Literacy &amp; Policy Leader','Helping people and institutions adopt AI in ways that make them <em>more capable,</em> not less.'],
+    svc:['Ed.D. Candidate · Civic &amp; Community Engagement Leader','Building communities where people <em>belong,</em> serve and lead.']
+  }[m];
+  const hero = document.querySelector('.hero-body'); hero.closest('header').classList.add('l-'+m);
+  hero.querySelector('.eyebrow').innerHTML = H[0]; hero.querySelector('h1').innerHTML = H[1];
+  setMode(m);
+})();
 </script>
 </body>
 </html>
